@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.ScmDashboardMapper">
+
+    <select id="selectSupplierCount" resultType="Integer">
+        select count(1) from scm_supplier where status != '1'
+    </select>
+
+    <select id="selectPurchasePendingCount" resultType="Integer">
+        select count(1) from scm_purchase_order where order_status = '1'
+    </select>
+
+    <select id="selectSalesPendingCount" resultType="Integer">
+        select count(1) from scm_sales_order where order_status = '0'
+    </select>
+
+    <select id="selectLowStockCount" resultType="Integer">
+        select count(1)
+        from scm_inventory i
+        left join scm_product p on p.product_id = i.product_id
+        where (ifnull(i.quantity, 0) - ifnull(i.locked_quantity, 0)) &lt;= ifnull(p.safety_stock, 0)
+    </select>
+
+    <select id="selectInventoryAvailableTotal" resultType="java.math.BigDecimal">
+        select ifnull(sum(ifnull(quantity, 0) - ifnull(locked_quantity, 0)), 0) from scm_inventory
+    </select>
+
+    <select id="selectSalesAmountTotal" resultType="java.math.BigDecimal">
+        select ifnull(sum(total_amount), 0) from scm_sales_order where order_status in ('3', '4', '5')
+    </select>
+
+    <select id="selectInventoryByWarehouse" resultType="java.util.Map">
+        select w.warehouse_name as name,
+               ifnull(sum(i.quantity), 0) as quantity,
+               ifnull(sum(i.locked_quantity), 0) as lockedQuantity
+        from scm_warehouse w
+        left join scm_inventory i on i.warehouse_id = w.warehouse_id
+        group by w.warehouse_id, w.warehouse_name
+        order by w.warehouse_id
+    </select>
+
+    <select id="selectOrderStatusCount" resultType="java.util.Map">
+        select '采购' as type, order_status as status, count(1) as value from scm_purchase_order group by order_status
+        union all
+        select '销售' as type, order_status as status, count(1) as value from scm_sales_order group by order_status
+    </select>
+
+    <select id="selectRecentFulfillment" resultType="java.util.Map">
+        select *
+        from (
+            select purchase_no as bizNo, '采购入库' as type, quality_result as stage, update_time as eventTime
+            from scm_purchase_order
+            where order_status = '6'
+            union all
+            select sales_no as bizNo, '销售发货' as type, logistics_no as stage, ship_time as eventTime
+            from scm_sales_order
+            where order_status in ('4', '5')
+        ) t
+        where eventTime is not null
+        order by eventTime desc
+        limit 8
+    </select>
+</mapper>

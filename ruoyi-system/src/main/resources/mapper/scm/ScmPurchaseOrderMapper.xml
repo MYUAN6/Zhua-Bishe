@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.ScmPurchaseOrderMapper">
+
+    <resultMap type="ScmPurchaseOrder" id="ScmPurchaseOrderResult">
+        <id property="purchaseId" column="purchase_id" />
+        <result property="purchaseNo" column="purchase_no" />
+        <result property="supplierId" column="supplier_id" />
+        <result property="productId" column="product_id" />
+        <result property="warehouseId" column="warehouse_id" />
+        <result property="purchaseQuantity" column="purchase_quantity" />
+        <result property="receivedQuantity" column="received_quantity" />
+        <result property="qualifiedQuantity" column="qualified_quantity" />
+        <result property="unitPrice" column="unit_price" />
+        <result property="totalAmount" column="total_amount" />
+        <result property="orderStatus" column="order_status" />
+        <result property="logisticsCompany" column="logistics_company" />
+        <result property="logisticsNo" column="logistics_no" />
+        <result property="qualityResult" column="quality_result" />
+        <result property="locationCode" column="location_code" />
+        <result property="plannedArrivalDate" column="planned_arrival_date" />
+        <result property="submitTime" column="submit_time" />
+        <result property="auditBy" column="audit_by" />
+        <result property="auditTime" column="audit_time" />
+        <result property="supplierName" column="supplier_name" />
+        <result property="skuCode" column="sku_code" />
+        <result property="productName" column="product_name" />
+        <result property="warehouseName" column="warehouse_name" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+    </resultMap>
+
+    <sql id="selectScmPurchaseOrderVo">
+        select po.purchase_id, po.purchase_no, po.supplier_id, po.product_id, po.warehouse_id,
+               po.purchase_quantity, po.received_quantity, po.qualified_quantity, po.unit_price, po.total_amount,
+               po.order_status, po.logistics_company, po.logistics_no, po.quality_result, po.location_code,
+               po.planned_arrival_date, po.submit_time, po.audit_by, po.audit_time,
+               s.supplier_name, p.sku_code, p.product_name, w.warehouse_name,
+               po.create_by, po.create_time, po.update_by, po.update_time, po.remark
+        from scm_purchase_order po
+        left join scm_supplier s on s.supplier_id = po.supplier_id
+        left join scm_product p on p.product_id = po.product_id
+        left join scm_warehouse w on w.warehouse_id = po.warehouse_id
+    </sql>
+
+    <select id="selectScmPurchaseOrderList" parameterType="ScmPurchaseOrder" resultMap="ScmPurchaseOrderResult">
+        <include refid="selectScmPurchaseOrderVo" />
+        <where>
+            <if test="purchaseNo != null and purchaseNo != ''">and po.purchase_no like concat('%', #{purchaseNo}, '%')</if>
+            <if test="supplierId != null">and po.supplier_id = #{supplierId}</if>
+            <if test="productId != null">and po.product_id = #{productId}</if>
+            <if test="warehouseId != null">and po.warehouse_id = #{warehouseId}</if>
+            <if test="orderStatus != null and orderStatus != ''">and po.order_status = #{orderStatus}</if>
+            <if test="supplierName != null and supplierName != ''">and s.supplier_name like concat('%', #{supplierName}, '%')</if>
+            <if test="productName != null and productName != ''">and p.product_name like concat('%', #{productName}, '%')</if>
+            <if test="params.beginTime != null and params.beginTime != ''">and date_format(po.create_time, '%Y%m%d') &gt;= date_format(#{params.beginTime}, '%Y%m%d')</if>
+            <if test="params.endTime != null and params.endTime != ''">and date_format(po.create_time, '%Y%m%d') &lt;= date_format(#{params.endTime}, '%Y%m%d')</if>
+        </where>
+        order by po.purchase_id desc
+    </select>
+
+    <select id="selectScmPurchaseOrderById" parameterType="Long" resultMap="ScmPurchaseOrderResult">
+        <include refid="selectScmPurchaseOrderVo" />
+        where po.purchase_id = #{purchaseId}
+    </select>
+
+    <insert id="insertScmPurchaseOrder" parameterType="ScmPurchaseOrder" useGeneratedKeys="true" keyProperty="purchaseId">
+        insert into scm_purchase_order
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            purchase_no, supplier_id, product_id, warehouse_id,
+            <if test="purchaseQuantity != null">purchase_quantity,</if>
+            <if test="receivedQuantity != null">received_quantity,</if>
+            <if test="qualifiedQuantity != null">qualified_quantity,</if>
+            <if test="unitPrice != null">unit_price,</if>
+            <if test="totalAmount != null">total_amount,</if>
+            <if test="orderStatus != null and orderStatus != ''">order_status,</if>
+            <if test="logisticsCompany != null and logisticsCompany != ''">logistics_company,</if>
+            <if test="logisticsNo != null and logisticsNo != ''">logistics_no,</if>
+            <if test="qualityResult != null and qualityResult != ''">quality_result,</if>
+            <if test="locationCode != null and locationCode != ''">location_code,</if>
+            <if test="plannedArrivalDate != null">planned_arrival_date,</if>
+            <if test="submitTime != null">submit_time,</if>
+            <if test="auditBy != null and auditBy != ''">audit_by,</if>
+            <if test="auditTime != null">audit_time,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            #{purchaseNo}, #{supplierId}, #{productId}, #{warehouseId},
+            <if test="purchaseQuantity != null">#{purchaseQuantity},</if>
+            <if test="receivedQuantity != null">#{receivedQuantity},</if>
+            <if test="qualifiedQuantity != null">#{qualifiedQuantity},</if>
+            <if test="unitPrice != null">#{unitPrice},</if>
+            <if test="totalAmount != null">#{totalAmount},</if>
+            <if test="orderStatus != null and orderStatus != ''">#{orderStatus},</if>
+            <if test="logisticsCompany != null and logisticsCompany != ''">#{logisticsCompany},</if>
+            <if test="logisticsNo != null and logisticsNo != ''">#{logisticsNo},</if>
+            <if test="qualityResult != null and qualityResult != ''">#{qualityResult},</if>
+            <if test="locationCode != null and locationCode != ''">#{locationCode},</if>
+            <if test="plannedArrivalDate != null">#{plannedArrivalDate},</if>
+            <if test="submitTime != null">#{submitTime},</if>
+            <if test="auditBy != null and auditBy != ''">#{auditBy},</if>
+            <if test="auditTime != null">#{auditTime},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        </trim>
+    </insert>
+
+    <update id="updateScmPurchaseOrder" parameterType="ScmPurchaseOrder">
+        update scm_purchase_order
+        <set>
+            <if test="purchaseNo != null and purchaseNo != ''">purchase_no = #{purchaseNo},</if>
+            <if test="supplierId != null">supplier_id = #{supplierId},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="warehouseId != null">warehouse_id = #{warehouseId},</if>
+            <if test="purchaseQuantity != null">purchase_quantity = #{purchaseQuantity},</if>
+            <if test="receivedQuantity != null">received_quantity = #{receivedQuantity},</if>
+            <if test="qualifiedQuantity != null">qualified_quantity = #{qualifiedQuantity},</if>
+            <if test="unitPrice != null">unit_price = #{unitPrice},</if>
+            <if test="totalAmount != null">total_amount = #{totalAmount},</if>
+            <if test="orderStatus != null and orderStatus != ''">order_status = #{orderStatus},</if>
+            <if test="logisticsCompany != null">logistics_company = #{logisticsCompany},</if>
+            <if test="logisticsNo != null">logistics_no = #{logisticsNo},</if>
+            <if test="qualityResult != null">quality_result = #{qualityResult},</if>
+            <if test="locationCode != null">location_code = #{locationCode},</if>
+            <if test="plannedArrivalDate != null">planned_arrival_date = #{plannedArrivalDate},</if>
+            <if test="submitTime != null">submit_time = #{submitTime},</if>
+            <if test="auditBy != null">audit_by = #{auditBy},</if>
+            <if test="auditTime != null">audit_time = #{auditTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where purchase_id = #{purchaseId}
+    </update>
+
+    <delete id="deleteScmPurchaseOrderByIds" parameterType="Long">
+        delete from scm_purchase_order where purchase_id in
+        <foreach collection="array" item="purchaseId" open="(" separator="," close=")">
+            #{purchaseId}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.ScmSalesOrderMapper">
+
+    <resultMap type="ScmSalesOrder" id="ScmSalesOrderResult">
+        <id property="salesId" column="sales_id" />
+        <result property="salesNo" column="sales_no" />
+        <result property="customerName" column="customer_name" />
+        <result property="customerPhone" column="customer_phone" />
+        <result property="productId" column="product_id" />
+        <result property="warehouseId" column="warehouse_id" />
+        <result property="orderQuantity" column="order_quantity" />
+        <result property="lockedQuantity" column="locked_quantity" />
+        <result property="shippedQuantity" column="shipped_quantity" />
+        <result property="salePrice" column="sale_price" />
+        <result property="totalAmount" column="total_amount" />
+        <result property="orderStatus" column="order_status" />
+        <result property="logisticsCompany" column="logistics_company" />
+        <result property="logisticsNo" column="logistics_no" />
+        <result property="orderTime" column="order_time" />
+        <result property="auditBy" column="audit_by" />
+        <result property="auditTime" column="audit_time" />
+        <result property="shipTime" column="ship_time" />
+        <result property="skuCode" column="sku_code" />
+        <result property="productName" column="product_name" />
+        <result property="warehouseName" column="warehouse_name" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+    </resultMap>
+
+    <sql id="selectScmSalesOrderVo">
+        select so.sales_id, so.sales_no, so.customer_name, so.customer_phone, so.product_id, so.warehouse_id,
+               so.order_quantity, so.locked_quantity, so.shipped_quantity, so.sale_price, so.total_amount,
+               so.order_status, so.logistics_company, so.logistics_no, so.order_time, so.audit_by, so.audit_time, so.ship_time,
+               p.sku_code, p.product_name, w.warehouse_name,
+               so.create_by, so.create_time, so.update_by, so.update_time, so.remark
+        from scm_sales_order so
+        left join scm_product p on p.product_id = so.product_id
+        left join scm_warehouse w on w.warehouse_id = so.warehouse_id
+    </sql>
+
+    <select id="selectScmSalesOrderList" parameterType="ScmSalesOrder" resultMap="ScmSalesOrderResult">
+        <include refid="selectScmSalesOrderVo" />
+        <where>
+            <if test="salesNo != null and salesNo != ''">and so.sales_no like concat('%', #{salesNo}, '%')</if>
+            <if test="customerName != null and customerName != ''">and so.customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="productId != null">and so.product_id = #{productId}</if>
+            <if test="warehouseId != null">and so.warehouse_id = #{warehouseId}</if>
+            <if test="orderStatus != null and orderStatus != ''">and so.order_status = #{orderStatus}</if>
+            <if test="productName != null and productName != ''">and p.product_name like concat('%', #{productName}, '%')</if>
+            <if test="params.beginTime != null and params.beginTime != ''">and date_format(so.order_time, '%Y%m%d') &gt;= date_format(#{params.beginTime}, '%Y%m%d')</if>
+            <if test="params.endTime != null and params.endTime != ''">and date_format(so.order_time, '%Y%m%d') &lt;= date_format(#{params.endTime}, '%Y%m%d')</if>
+        </where>
+        order by so.sales_id desc
+    </select>
+
+    <select id="selectScmSalesOrderById" parameterType="Long" resultMap="ScmSalesOrderResult">
+        <include refid="selectScmSalesOrderVo" />
+        where so.sales_id = #{salesId}
+    </select>
+
+    <insert id="insertScmSalesOrder" parameterType="ScmSalesOrder" useGeneratedKeys="true" keyProperty="salesId">
+        insert into scm_sales_order
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            sales_no, customer_name, product_id, warehouse_id,
+            <if test="customerPhone != null and customerPhone != ''">customer_phone,</if>
+            <if test="orderQuantity != null">order_quantity,</if>
+            <if test="lockedQuantity != null">locked_quantity,</if>
+            <if test="shippedQuantity != null">shipped_quantity,</if>
+            <if test="salePrice != null">sale_price,</if>
+            <if test="totalAmount != null">total_amount,</if>
+            <if test="orderStatus != null and orderStatus != ''">order_status,</if>
+            <if test="logisticsCompany != null and logisticsCompany != ''">logistics_company,</if>
+            <if test="logisticsNo != null and logisticsNo != ''">logistics_no,</if>
+            <if test="orderTime != null">order_time,</if>
+            <if test="auditBy != null and auditBy != ''">audit_by,</if>
+            <if test="auditTime != null">audit_time,</if>
+            <if test="shipTime != null">ship_time,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            #{salesNo}, #{customerName}, #{productId}, #{warehouseId},
+            <if test="customerPhone != null and customerPhone != ''">#{customerPhone},</if>
+            <if test="orderQuantity != null">#{orderQuantity},</if>
+            <if test="lockedQuantity != null">#{lockedQuantity},</if>
+            <if test="shippedQuantity != null">#{shippedQuantity},</if>
+            <if test="salePrice != null">#{salePrice},</if>
+            <if test="totalAmount != null">#{totalAmount},</if>
+            <if test="orderStatus != null and orderStatus != ''">#{orderStatus},</if>
+            <if test="logisticsCompany != null and logisticsCompany != ''">#{logisticsCompany},</if>
+            <if test="logisticsNo != null and logisticsNo != ''">#{logisticsNo},</if>
+            <if test="orderTime != null">#{orderTime},</if>
+            <if test="auditBy != null and auditBy != ''">#{auditBy},</if>
+            <if test="auditTime != null">#{auditTime},</if>
+            <if test="shipTime != null">#{shipTime},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        </trim>
+    </insert>
+
+    <update id="updateScmSalesOrder" parameterType="ScmSalesOrder">
+        update scm_sales_order
+        <set>
+            <if test="salesNo != null and salesNo != ''">sales_no = #{salesNo},</if>
+            <if test="customerName != null and customerName != ''">customer_name = #{customerName},</if>
+            <if test="customerPhone != null">customer_phone = #{customerPhone},</if>
+            <if test="productId != null">product_id = #{productId},</if>
+            <if test="warehouseId != null">warehouse_id = #{warehouseId},</if>
+            <if test="orderQuantity != null">order_quantity = #{orderQuantity},</if>
+            <if test="lockedQuantity != null">locked_quantity = #{lockedQuantity},</if>
+            <if test="shippedQuantity != null">shipped_quantity = #{shippedQuantity},</if>
+            <if test="salePrice != null">sale_price = #{salePrice},</if>
+            <if test="totalAmount != null">total_amount = #{totalAmount},</if>
+            <if test="orderStatus != null and orderStatus != ''">order_status = #{orderStatus},</if>
+            <if test="logisticsCompany != null">logistics_company = #{logisticsCompany},</if>
+            <if test="logisticsNo != null">logistics_no = #{logisticsNo},</if>
+            <if test="orderTime != null">order_time = #{orderTime},</if>
+            <if test="auditBy != null">audit_by = #{auditBy},</if>
+            <if test="auditTime != null">audit_time = #{auditTime},</if>
+            <if test="shipTime != null">ship_time = #{shipTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where sales_id = #{salesId}
+    </update>
+
+    <delete id="deleteScmSalesOrderByIds" parameterType="Long">
+        delete from scm_sales_order where sales_id in
+        <foreach collection="array" item="salesId" open="(" separator="," close=")">
+            #{salesId}
+        </foreach>
+    </delete>
+</mapper>
